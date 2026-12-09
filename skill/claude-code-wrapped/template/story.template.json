@@ -1,0 +1,172 @@
+{
+  "_read_me": [
+    "The story contract. Copy this file to story.json next to stats.json, then fill it in.",
+    "{{a.b.c}} = a value from stats.json at that path. Replace every {{...}}; embed.py refuses a file that still has one.",
+    "{{write: ...}} = a caption YOU write, in the chosen tone, from the real numbers. Keep each under ~110 characters.",
+    "Every field whose name starts with _ is guidance for you. embed.py strips them, so you may leave them in.",
+    "Drop any slide whose data is missing, zero or too thin to be fun. Drop a whole chapter if it ends up empty. Keep 4 to 8 chapters.",
+    "Numbers go in as JSON numbers (5128, not \"5,128\"). The viewer adds the commas and counts them up.",
+    "Slide types and their fields: title{kicker,title,sub,mascot} bignum{kicker,value,unit,label,compare} list{kicker,title,items[{label,value,sub}]} bars{kicker,title,items[{label,value}]} hours{kicker,title,counts[24],peak} heatmap{kicker,title,days[{date,n}]} months{kicker,title,counts{YYYY-MM:n}} quote{kicker,text,meta} quotes{kicker,title,items[3-4 {text,meta}]} persona{kicker,title,traits[],mascot} summary{stats[6 {label,value}],top{project,tool,skill,hour},persona}.",
+    "Every slide: type, duration (5-8 seconds), optional roast (the crab's punchline bubble), optional note (small footnote such as 'since Sep 24'), optional bg [2 colours].",
+    "mascot on title/persona slides: idle | cheer | shock | sleep. Chapter avatar: clawd | clawd-cheer | clawd-shock | clawd-sleep | emoji:<one emoji>.",
+    "Chapter music: intro | hype | chill | night | boss | outro."
+  ],
+  "year": "{{year}}",
+  "generated": "{{generated}}",
+  "user": { "handle": "{{write: lowercase handle, e.g. the display name with no spaces}}", "display": "{{write: the display name the user gave}}" },
+  "chapters": [
+    {
+      "id": "intro", "handle": "clawd", "ring": ["#ff8a3d", "#ffcf5c"], "avatar": "clawd", "timeAgo": "{{year}}",
+      "music": "intro", "bg": ["#d9542b", "#2b0f0a"],
+      "slides": [
+        { "type": "title", "duration": 5, "kicker": "Claude Code Wrapped", "mascot": "idle",
+          "title": "{{write: a headline for their year, e.g. '2026: The Year We Became Friends'}}",
+          "sub": "{{write: e.g. '5,128 prompts. 223 days. One tired crab.' from history.prompts and history.active_days}}",
+          "roast": "{{write: one-line opener from the crab}}" },
+        { "type": "quote", "duration": 7, "kicker": "{{write: e.g. 'Feb 14 · Your first words'}}",
+          "_fill": "quotes.first_prompt[0]. If it is empty or fails the scrub rules, delete this slide.",
+          "text": "{{quotes.first_prompt.0.text}}", "meta": "{{quotes.first_prompt.0.meta}}",
+          "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Attendance", "value": "{{history.active_days}}", "unit": "days",
+          "label": "you came back to me",
+          "compare": "{{write: 'Out of N days since <first_day>. That's P%.' using history.days_in_window}}",
+          "roast": "{{write: mention history.longest_gap if it is more than a week}}" }
+      ]
+    },
+    {
+      "id": "grind", "handle": "the.grind", "ring": ["#ff3d7f", "#ffb03d"], "avatar": "emoji:🔥", "timeAgo": "all year",
+      "music": "hype", "bg": ["#c2185b", "#1a0610"],
+      "slides": [
+        { "type": "bignum", "duration": 6, "kicker": "Volume", "value": "{{history.prompts}}", "unit": "prompts",
+          "label": "typed at me this year",
+          "compare": "{{write: average per active day, and history.sessions sessions}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Chatter", "value": "{{stats_cache.daily_activity.messages}}", "unit": "messages",
+          "label": "flew back and forth", "compare": "{{write: messages per prompt}}",
+          "note": "{{write: e.g. 'through Nov 26' from stats_cache.daily_activity.window[1], if it ends before today}}",
+          "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Tokens", "value": "{{write: stats_cache.tokens.total in millions, rounded}}",
+          "unit": "million tokens", "label": "chewed through on your behalf",
+          "compare": "{{write: a playful comparison, e.g. ≈ N copies of War and Peace (≈780,000 tokens each)}}",
+          "note": "{{write: the window, e.g. 'Sep 24 – Nov 26 · cache reads included'}}", "roast": "{{write}}" },
+        { "type": "months", "duration": 7, "kicker": "Month by month", "title": "{{write: e.g. 'The glow-up'}}",
+          "counts": "{{history.months}}", "roast": "{{write: quietest vs busiest month}}" },
+        { "type": "heatmap", "duration": 7, "kicker": "Every single day", "title": "{{write}}",
+          "days": "{{history.heatmap}}", "roast": "{{write: mention history.busiest_day}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Streak", "value": "{{history.longest_streak.days}}", "unit": "days in a row",
+          "label": "longest streak", "compare": "{{write: from → to, add 'and still going' if still_going}}", "roast": "{{write}}" }
+      ]
+    },
+    {
+      "id": "night", "handle": "night.shift", "ring": ["#6c5cff", "#3dd6ff"], "avatar": "clawd-sleep", "timeAgo": "after dark",
+      "music": "night", "bg": ["#1b1446", "#05040f"],
+      "slides": [
+        { "type": "hours", "duration": 7, "kicker": "Clock", "title": "When you summon me",
+          "counts": "{{history.hours}}", "peak": "{{history.peak_hour}}", "roast": "{{write: name the peak hour in 12-hour time}}" },
+        { "type": "bignum", "duration": 6, "kicker": "The night shift", "value": "{{history.midnight_to_6am}}", "unit": "prompts",
+          "label": "between midnight and 6 AM", "compare": "{{write: latest_time and earliest_time}}",
+          "roast": "{{write: if 0, tease them for keeping office hours}}" },
+        { "type": "quote", "duration": 7, "kicker": "The latest you ever stayed up with me",
+          "_fill": "Pick one from quotes.late_night that passes the scrub rules.",
+          "text": "{{quotes.late_night.0.text}}", "meta": "{{quotes.late_night.0.meta}}", "roast": "{{write}}" },
+        { "type": "bars", "duration": 7, "kicker": "Weekdays", "title": "Prompts by day of week",
+          "_fill": "One item per day from history.weekdays: {\"label\":\"Mon\",\"value\":676} ...",
+          "items": "{{history.weekdays as [{label,value}]}}", "roast": "{{write: busiest day; weekend vs weekday}}" }
+      ]
+    },
+    {
+      "id": "projects", "handle": "side.quests", "ring": ["#2bd97c", "#d4ff3d"], "avatar": "emoji:🗺️", "timeAgo": "all year",
+      "music": "chill", "bg": ["#0f6b45", "#04140d"],
+      "slides": [
+        { "type": "list", "duration": 7, "kicker": "Days you worked on it", "title": "Top side quests",
+          "_fill": "Top 5 of projects.top: {\"label\": name, \"value\": days, \"sub\": \"Oct 20 → Dec 5\"}. Skip 'home folder' unless little else is left. Rename or drop any project whose name reveals a person, employer, client, school or anything private.",
+          "items": "{{projects.top as [{label,value,sub}]}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Fresh starts", "value": "{{projects.count}}", "unit": "folders",
+          "label": "you opened me in this year", "compare": "{{write}}", "roast": "{{write}}" }
+      ]
+    },
+    {
+      "id": "toolbox", "handle": "toolbox", "ring": ["#3d9bff", "#3dffd2"], "avatar": "emoji:🧰",
+      "timeAgo": "{{write: e.g. 'since Sep' from windows.transcripts[0]}}",
+      "music": "hype", "bg": ["#0d4f8c", "#020d18"],
+      "_fill": "Every slide here comes from transcripts, which cover only windows.transcripts. Put that window in each slide's note, e.g. 'since Sep 24'.",
+      "slides": [
+        { "type": "bars", "duration": 7, "kicker": "Tools I used", "title": "Your favourite things to make me do",
+          "items": "{{transcripts.top_tools as [{label,value}], top 6}}", "note": "{{write: since <date>}}", "roast": "{{write}}" },
+        { "type": "list", "duration": 7, "kicker": "Skills", "title": "Top skills invoked",
+          "_fill": "Delete if transcripts.top_skills is empty.",
+          "items": "{{transcripts.top_skills as [{label,value,sub:'N runs'}]}}", "note": "{{write: since <date>}}", "roast": "{{write}}" },
+        { "type": "bars", "duration": 7, "kicker": "MCP servers", "title": "Who you plugged into me",
+          "_fill": "Delete if transcripts.top_mcp_servers is empty. Tidy labels (e.g. 'context-mode_context-mode' → 'context-mode').",
+          "items": "{{transcripts.top_mcp_servers as [{label,value}]}}", "note": "{{write: since <date>}}", "roast": "{{write}}" },
+        { "type": "list", "duration": 7, "kicker": "Terminal", "title": "Commands you made me run",
+          "_fill": "Delete if transcripts.top_bash is empty.",
+          "items": "{{transcripts.top_bash as [{label,value,sub:'N calls'}], top 5}}", "note": "{{write: since <date>}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Memory wipes", "value": "{{history.clears}}", "unit": "times",
+          "label": "you typed /clear and erased me", "compare": "{{write}}", "note": "all year", "roast": "{{write}}" }
+      ]
+    },
+    {
+      "id": "brain", "handle": "big.brain", "ring": ["#b44dff", "#ff4df0"], "avatar": "clawd-shock",
+      "timeAgo": "{{write: the token window, e.g. 'Sep–Nov'}}", "music": "boss", "bg": ["#5a1a8c", "#0e0418"],
+      "slides": [
+        { "type": "bars", "duration": 7, "kicker": "Models", "title": "Who did the thinking (million tokens)",
+          "_fill": "stats_cache.tokens.by_model in millions, 1 decimal. Drop models that round to 0. Delete if only one model.",
+          "items": "{{stats_cache.tokens.by_model as [{label,value}]}}", "note": "{{write: the tokens window}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Longest session", "value": "{{stats_cache.longest_session.messages}}",
+          "unit": "messages", "label": "in one session",
+          "_fill": "Delete if longest_session.in_year is false.",
+          "compare": "{{write: 'Opened <started>, kept alive for N days.'}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Biggest day", "value": "{{write: stats_cache.tokens.biggest_day.tokens in millions}}",
+          "unit": "million tokens", "label": "{{write: 'burned on <date>'}}", "compare": "{{write: models that day}}",
+          "note": "{{write: the tokens window}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Faceplants", "value": "{{transcripts.tool_errors}}", "unit": "tool errors",
+          "label": "I hit doing your bidding", "compare": "{{write: out of tool_calls, as a % failure rate}}",
+          "note": "{{write: since <transcripts window start>}}", "roast": "{{write}}" }
+      ]
+    },
+    {
+      "id": "receipts", "handle": "the.receipts", "ring": ["#ff3d3d", "#ff9b3d"], "avatar": "clawd-shock", "timeAgo": "receipts",
+      "music": "boss", "bg": ["#8c1a1a", "#180404"],
+      "_fill": "The quote reel. Only quotes that pass every scrub rule. 3 or 4 per quotes slide, or delete the slide. Quote verbatim: never fix spelling or invent words.",
+      "slides": [
+        { "type": "quotes", "duration": 8, "kicker": "Greatest hits", "title": "Things you actually typed",
+          "items": "{{3-4 of quotes.short_and_bossy / quotes.sample / quotes.all_caps}}", "roast": "{{write}}" },
+        { "type": "quotes", "duration": 8, "kicker": "Status report",
+          "title": "{{write: 'You told me something didn't work N times' from history.frustrated_prompts}}",
+          "items": "{{3-4 of quotes.frustrated}}", "roast": "{{write}}" },
+        { "type": "quotes", "duration": 8, "kicker": "Manners",
+          "title": "{{write: 'You said please or thanks N times' from history.polite_prompts}}",
+          "items": "{{3-4 of quotes.polite}}", "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Eloquence", "value": "{{history.one_word_prompts}}", "unit": "one-word prompts",
+          "label": "the full extent of your vocabulary", "compare": "{{write: top 3 of history.top_one_words, e.g. \"'yes' ×43\"}}",
+          "roast": "{{write}}" },
+        { "type": "bignum", "duration": 6, "kicker": "Rude", "value": "{{transcripts.interrupts}}", "unit": "times",
+          "label": "you hit Esc mid-sentence", "compare": "{{write}}", "note": "{{write: since <transcripts window start>}}",
+          "roast": "{{write}}" }
+      ]
+    },
+    {
+      "id": "outro", "handle": "clawd", "ring": ["#ff8a3d", "#ffcf5c"], "avatar": "clawd-cheer", "timeAgo": "now",
+      "music": "outro", "bg": ["#d9542b", "#2b0f0a"],
+      "slides": [
+        { "type": "persona", "duration": 8, "kicker": "Your Claude Code personality", "mascot": "cheer",
+          "title": "{{write: 'The <peak-hour> <something> <creature>', e.g. 'The 8 PM Weekend Tinkerer'}}",
+          "traits": ["{{write: 4-5 short traits, each backed by a real number from stats.json}}"],
+          "roast": "{{write}}" },
+        { "type": "summary", "duration": 8,
+          "stats": [
+            { "label": "Prompts", "value": "{{history.prompts}}" },
+            { "label": "Days active", "value": "{{history.active_days}}" },
+            { "label": "Longest streak (days)", "value": "{{history.longest_streak.days}}" },
+            { "label": "Tokens", "value": "{{write: e.g. '5.4B' or '820M'}}" },
+            { "label": "Projects", "value": "{{projects.count}}" },
+            { "label": "{{write: e.g. 'Tool calls (since Sep)'}}", "value": "{{transcripts.tool_calls}}" }
+          ],
+          "top": { "project": "{{projects.top.0.name}}", "tool": "{{write: top tool}}", "skill": "{{write: top skill, or '—'}}", "hour": "{{write: peak hour as HH:00}}" },
+          "persona": "{{same as the persona title}}" },
+        { "type": "title", "duration": 6, "kicker": "{{write: 'See you in <year+1>'}}", "mascot": "sleep",
+          "title": "{{write: e.g. 'Thanks for the 5,128 prompts'}}", "sub": "{{write}}", "roast": "{{write}}" }
+      ]
+    }
+  ]
+}
